@@ -33,13 +33,13 @@ const PLATES: Record<WeightUnit, Record<string, PlateSpec>> = {
 
 const SLEEVE_START = 6.85
 const BAR_HALF = 11
-const CLIP_WIDTH = 0.42
 
 type Plate = {
   key: string
   pair: [THREE.Group, THREE.Group]
   x: number
-  target: number
+  seat: number // where it rests on the sleeve
+  speed: number // building up as it slides off
   delay: number
   leaving: boolean
   t: number
@@ -61,8 +61,6 @@ export class BarbellScene {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120)
   private bar = new THREE.Group()
-  private clips: [THREE.Group, THREE.Group]
-  private clipX = SLEEVE_START
   private plates: Plate[] = []
   private geometry = new Map<string, THREE.BufferGeometry>()
   private materials = new Map<string, THREE.Material>()
@@ -97,8 +95,6 @@ export class BarbellScene {
     this.buildLights()
     this.buildFloor()
     this.buildBar()
-    this.clips = [this.buildClip(), this.buildClip()]
-    this.bar.add(...this.clips)
     this.scene.add(this.bar)
 
     const { points, velocity, life } = this.buildDust()
@@ -113,48 +109,49 @@ export class BarbellScene {
   /** Put these plates on each side, heaviest first */
   setLoad(perSide: number[], unit: WeightUnit, instant = false) {
     const now = instant || this.options.reducedMotion
-    const wanted = perSide.map((p, i) => {
-      const nth = perSide.slice(0, i).filter((q) => q === p).length
-      return { plate: String(p), key: `${unit}-${p}-${nth}` }
+    const wanted = perSide.map((p, i) => ({ plate: String(p), key: `${unit}-${i}-${p}` }))
+
+    // Like loading a real bar: plates stay on up to the first one that differs, and
+    // everything outside that comes off before the new ones go on. So no plate ever
+    // passes through another.
+    const on = this.plates.filter((p) => !p.leaving)
+    let same = 0
+    while (same < wanted.length && on[same]?.key === wanted[same].key) same += 1
+    // Anything still waiting its turn never made it onto the bar, so just drop it
+    const waiting = on.slice(same).filter((p) => p.delay > 0)
+    waiting.forEach((p) => this.bar.remove(...p.pair))
+    this.plates = this.plates.filter((p) => !waiting.includes(p))
+    const off = on.slice(same).filter((p) => !waiting.includes(p)).reverse() // outermost first
+    off.forEach((plate, i) => {
+      plate.leaving = true
+      plate.delay = i * 0.05
     })
-    const keep = new Set(wanted.map((w) => w.key))
-    for (const plate of this.plates) {
-      if (!keep.has(plate.key) && !plate.leaving) {
-        plate.leaving = true
-        plate.target = BAR_HALF + 5
-        plate.delay = 0
-      }
-    }
+
     let x = SLEEVE_START
     let radius = 0.28
-    let arriving = 0
-    for (const { plate: weight, key } of wanted) {
+    wanted.forEach(({ plate: weight, key }, i) => {
       const spec = PLATES[unit][weight]
-      const target = x + spec.t / 2
-      const existing = this.plates.find((p) => p.key === key && !p.leaving)
-      if (existing) {
-        existing.target = target
-      } else {
+      const seat = x + spec.t / 2
+      if (i >= same) {
         const pair: [THREE.Group, THREE.Group] = [this.buildPlate(weight, unit), this.buildPlate(weight, unit)]
         this.bar.add(...pair)
         this.plates.push({
-          key, pair, x: now ? target : BAR_HALF + 4 + arriving * 0.6, target, delay: now ? 0 : arriving * 0.09, leaving: false, t: spec.t,
+          key, pair, x: now ? seat : BAR_HALF + 4.6, seat, delay: now ? 0 : 0.01 + (i - same) * 0.1, speed: 0, leaving: false, t: spec.t,
         })
-        arriving += 1
       }
       radius = Math.max(radius, spec.r)
       x += spec.t + 0.015
-    }
-    this.clipX = x + CLIP_WIDTH / 2
+    })
     this.barYTarget = radius
     if (now) {
       this.barY = radius
       this.plates = this.plates.filter((p) => {
         if (p.leaving) this.bar.remove(...p.pair)
+        p.x = p.seat
         return !p.leaving
       })
     }
-    this.wake(1.6)
+    this.wake(2.6)
   }
 
   /** One rep: up, down, and it lands */
@@ -261,17 +258,34 @@ export class BarbellScene {
   }
 
   private step(dt: number) {
-    // Plates slide along the sleeve
+    // Plates slide along the sleeve. New ones wait until the old ones are clear.
+    const clearing = this.plates.some((p) => p.leaving)
     for (const plate of this.plates) {
       if (plate.delay > 0) {
-        plate.delay -= dt
+        if (plate.leaving || !clearing) plate.delay -= dt
+      } else if (plate.leaving) {
+        plate.speed += 90 * dt
+        plate.x += plate.speed * dt
       } else {
-        plate.x = damp(plate.x, plate.target, plate.leaving ? 7 : 9, dt)
+        plate.x = damp(plate.x, plate.seat, 9, dt)
       }
+    }
+    // Plates are solid: each one stays outside the one before it
+    const keepApart = (row: Plate[]) =>
+      row.forEach((plate, i) => {
+        const inner = row[i - 1]
+        if (inner) plate.x = Math.max(plate.x, inner.x + (inner.t + plate.t) / 2 + 0.015)
+      })
+    const staying = this.plates.filter((p) => !p.leaving)
+    const going = this.plates.filter((p) => p.leaving).sort((p, q) => p.seat - q.seat)
+    keepApart(staying)
+    keepApart([...staying.filter((p) => p.delay <= 0), ...going])
+    for (const plate of this.plates) {
       const [right, left] = plate.pair
       right.position.x = plate.x
       left.position.x = -plate.x
-      const spin = (plate.x - plate.target) * 0.35
+      right.visible = left.visible = plate.delay <= 0 || plate.leaving
+      const spin = (plate.x - plate.seat) * 0.35
       right.rotation.x = spin
       left.rotation.x = -spin
       // Fade by scale at the far end, so plates don't pop in or out
@@ -284,9 +298,6 @@ export class BarbellScene {
       if (gone) this.bar.remove(...p.pair)
       return !gone
     })
-    const cx = dt === 0 ? this.clipX : damp(this.clips[0].position.x || this.clipX, this.clipX, 9, dt)
-    this.clips[0].position.x = cx
-    this.clips[1].position.x = -cx
 
     // Bar height: resting on its biggest plate, plus the rep
     this.barY = damp(this.barY, this.barYTarget, 10, dt)
@@ -480,15 +491,6 @@ export class BarbellScene {
       const cap = cylinder(0.19, 0.03, side * (BAR_HALF + 0.012), this.mat('cap', () => new THREE.MeshStandardMaterial({ color: '#ff5722', roughness: 0.5 })))
       cap.castShadow = false
     }
-  }
-
-  /** The locking collar outside the last plate */
-  private buildClip() {
-    const group = new THREE.Group()
-    const body = this.mesh(new THREE.CylinderGeometry(0.46, 0.46, CLIP_WIDTH, 40), this.mat('clip', () => new THREE.MeshStandardMaterial({ color: '#17181b', roughness: 0.55, metalness: 0.2 })))
-    body.rotation.z = Math.PI / 2
-    group.add(body)
-    return group
   }
 
   private buildPlate(weight: string, unit: WeightUnit) {
