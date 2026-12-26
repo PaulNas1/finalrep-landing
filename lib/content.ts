@@ -1,87 +1,67 @@
-// Single source of truth for landing-page copy & data (ported from the design's renderVals()).
+// Single source of truth for site-wide copy and facts.
+// Every claim here was checked against the app's code (LastRep repo) and live store
+// prices on 26 Dec 2026. If the app's free/Premium split changes, change it here.
 
-export const APP_STORE_URL =
-  'https://apps.apple.com/au/app/finalrep-workout-tracker/id6758363706'
+export const APP_STORE_ID = '6758363706'
+export const APP_STORE_URL = `https://apps.apple.com/au/app/finalrep-workout-tracker/id${APP_STORE_ID}`
 export const SUPPORT_EMAIL = 'finalrepfitness@icloud.com'
+export const SITE_URL = 'https://www.finalrep.io'
+export const LIBRARY_SIZE = 1324
 
-export const heroChips = ['Offline-first', 'Auto-generated programs', 'Cloud sync']
+/**
+ * The Lifetime purchase is "Ready to Submit" in App Store Connect, so nobody can buy
+ * it yet. Switch this to true once Apple approves it and it shows on the paywall.
+ */
+export const LIFETIME_ON_SALE = false
 
-export const marqueeWords = [
-  'Track', '✦', 'Log', '✦', 'Lift', '✦', 'Progress', '✦', 'Repeat', '✦', 'Beat your last set', '✦',
-]
-
-export type Feature = {
-  num: string
-  title: string
-  shot: string
-  body: string
-  bullets: string[]
-  phoneFirst: boolean // phone on the left (true) or right (false)
+export type Region = 'AU' | 'NZ' | 'US' | 'GB'
+export const PRICES: Record<Region, { label: string; symbol: string; monthly: number; yearly: number; lifetime: number }> = {
+  AU: { label: 'Australia', symbol: '$', monthly: 4.99, yearly: 39.99, lifetime: 99.99 },
+  NZ: { label: 'New Zealand', symbol: '$', monthly: 4.99, yearly: 49.99, lifetime: 99.99 },
+  US: { label: 'United States', symbol: '$', monthly: 2.99, yearly: 24.99, lifetime: 59.99 },
+  GB: { label: 'United Kingdom', symbol: '£', monthly: 2.99, yearly: 24.99, lifetime: 59.99 },
 }
 
-export const features: Feature[] = [
-  {
-    num: '01',
-    title: 'Log faster than you rest.',
-    shot: '/screenshots/screen-1.PNG',
-    body: 'Sets, reps and weight in a tap. Your whole week — workouts, sets and volume — is on the home screen the second you open the app.',
-    bullets: ['One-tap set logging', 'Live weekly volume', 'Pick up your last session instantly'],
-    phoneFirst: false,
-  },
-  {
-    num: '02',
-    title: 'Watch the numbers climb.',
-    shot: '/screenshots/screen-3.PNG',
-    body: 'FinalRep tracks every PR automatically and charts your strength over time, so progress is something you can actually see.',
-    bullets: ['Automatic 1RM, max weight & volume PRs', 'Strength trends per exercise', 'Streaks and all-time stats'],
-    phoneFirst: true,
-  },
-  {
-    num: '03',
-    title: 'Programs built around your gym.',
-    shot: '/screenshots/screen-2.PNG',
-    body: 'Tell FinalRep your goal, your days and the equipment you actually have. Get a complete split — Push/Pull/Legs, Upper/Lower and more.',
-    bullets: ['Equipment-aware generator', 'Single sessions or full weekly splits', 'Unlimited custom templates'],
-    phoneFirst: false,
-  },
-  {
-    num: '04',
-    title: 'Every session, logged forever.',
-    shot: '/screenshots/screen-4.PNG',
-    body: 'A complete, searchable history of every workout — duration, volume and exercises. Works offline in the gym, syncs when you are back on Wi-Fi.',
-    bullets: ['Full training history', 'Works completely offline', 'CSV export — your data is yours'],
-    phoneFirst: true,
-  },
+export type PlanRow = { feature: string; free: string | boolean; premium: string | boolean }
+export const planRows: PlanRow[] = [
+  { feature: 'Workout logging', free: 'Unlimited', premium: 'Unlimited' },
+  { feature: 'Plan built from your goal, days and equipment', free: 'One, when you set up', premium: 'New ones any time' },
+  { feature: 'Weight suggestions and plate calculator', free: true, premium: true },
+  { feature: 'Personal records and a chart for every lift', free: true, premium: true },
+  { feature: 'Apple Watch app and Apple Health', free: true, premium: true },
+  { feature: 'Export to CSV', free: true, premium: true },
+  { feature: 'Workout history', free: 'Last 90 days', premium: 'Everything, plus calendar' },
+  { feature: 'Saved workouts', free: '3', premium: 'Unlimited' },
+  { feature: 'Program Library', free: '3 programs', premium: 'All 6' },
+  { feature: 'All-time stats and weekly volume trend', free: false, premium: true },
+  { feature: 'Body weight, body fat and measurements', free: false, premium: true },
+  { feature: 'Your own custom exercises', free: false, premium: true },
+  { feature: 'Cloud sync across devices', free: false, premium: true },
 ]
 
-export type Movement = { name: string; target: string; gif: string }
-
-export const movements: Movement[] = [
-  { name: 'Bench Press', target: 'Chest · Triceps', gif: '/exercises/bench-press.gif' },
-  { name: 'Back Squat', target: 'Quads · Glutes', gif: '/exercises/back-squat.gif' },
-  { name: 'Deadlift', target: 'Posterior chain', gif: '/exercises/deadlift.gif' },
-  { name: 'Overhead Press', target: 'Shoulders', gif: '/exercises/overhead-press.gif' },
-]
-
-export type Statement = { title: string; body: string }
-
-export const statements: Statement[] = [
-  { title: '1RM Testing Protocol', body: 'Auto-calculated warmup sets at 50, 70, 80 and 90% of your estimated max. Test properly, not randomly.' },
-  { title: 'Offline First, Always', body: 'No signal in the gym? Doesn’t matter. FinalRep works fully offline and syncs the moment you reconnect.' },
-  { title: 'Smart Weekly Programs', body: 'Choose your training days, goal and available equipment and get a complete, balanced week in seconds.' },
-]
-
-export const freeFeatures = [
-  'Log workouts — sets, reps & weight',
-  'Automatic personal records',
-  'Full history & progress charts',
-  'Exercise library with demos',
-]
-
-export const premiumFeatures = [
-  'Everything in Free',
-  'Auto-generated workout programs',
-  'Unlimited custom templates',
-  'Cloud sync across devices',
-  'Data export (CSV)',
+export const faqs = [
+  {
+    q: 'What do I get without paying?',
+    a: 'Unlimited workout logging, a plan built around your goal and equipment, three programs, personal records, a chart for every lift, the Apple Watch app and CSV export. You see the last 90 days of history and can save three workouts.',
+  },
+  {
+    q: 'What happens to older workouts on the free plan?',
+    a: 'They stay saved on your phone. The free plan shows the last 90 days, and Premium shows all of them again.',
+  },
+  {
+    q: 'Does it work with no signal?',
+    a: 'Yes. Everything you log is saved on your phone first, so a basement gym is fine. With Premium it syncs when you’re back online.',
+  },
+  {
+    q: 'Do I need my phone if I have an Apple Watch?',
+    a: 'Yes. You start the workout on your iPhone and the watch works as the remote: log sets, change weight and reps, and run the rest timer from your wrist. It needs watchOS 10 or later.',
+  },
+  {
+    q: 'How does the free trial work?',
+    a: 'New subscribers get 14 days of Premium free on the monthly or yearly plan. Apple charges you when it ends unless you cancel at least 24 hours before, in your App Store subscriptions.',
+  },
+  {
+    q: 'Is there an Android version?',
+    a: 'Not at the moment. FinalRep is on the App Store for iPhone, iPad and Apple Watch.',
+  },
 ]

@@ -44,7 +44,7 @@ export default function LegalShell({ eyebrow, title, meta, children }: LegalShel
 
       <footer style={{ borderTop: '1px solid rgba(255,255,255,.07)', marginTop: 64, padding: '34px 28px' }}>
         <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13, color: '#5E626B' }}>© 2026 FinalRep. Train serious.</span>
+          <span style={{ fontSize: 13, color: '#8F949E' }}>© 2026 FinalRep. Train serious.</span>
           <nav style={{ display: 'flex', gap: 24 }}>
             <a href="/privacy" className="fr-navlink" style={{ fontSize: 14, textDecoration: 'none' }}>Privacy</a>
             <a href="/terms" className="fr-navlink" style={{ fontSize: 14, textDecoration: 'none' }}>Terms</a>

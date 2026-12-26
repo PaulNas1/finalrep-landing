@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: 'Where is my data stored?',
-    a: 'Your data is stored securely in the cloud and syncs across your devices when you’re signed in. Your data is private and never shared with other users.',
+    a: 'Every workout is saved on your phone first, so it works offline. With Premium it also syncs to the cloud and across your devices. Your workouts are private and never shown to other users.',
   },
   {
     q: 'How do I delete a workout or template?',

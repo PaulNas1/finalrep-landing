@@ -76,14 +76,23 @@ export function captureAttribution(): Record<string, string> {
  * The last measurable moment before the user leaves the browser for the
  * App Store — fired with full attribution params. The button opens in a new
  * tab, so the events send from the still-open page (no unload race).
+ * `placement` says which button it was (nav, hero, pricing_free…).
  */
-export function trackAppStoreClick() {
+export function trackAppStoreClick(placement = 'unknown') {
   if (typeof window === 'undefined') return
-  const attribution = captureAttribution()
+  const attribution = { ...captureAttribution(), placement }
   if (window.gtag) {
     window.gtag('event', 'app_store_click', { transport_type: 'beacon', ...attribution })
   }
   if (window.fbq) {
     window.fbq('trackCustom', 'AppStoreClick', attribution)
   }
+}
+
+/** Someone used one of the page's working demos (first use per demo, per page view) */
+const usedDemos = new Set<string>()
+export function trackDemo(demo: string) {
+  if (typeof window === 'undefined' || usedDemos.has(demo)) return
+  usedDemos.add(demo)
+  window.gtag?.('event', 'demo_used', { demo })
 }

@@ -1,71 +1,67 @@
-import type { Metadata } from 'next'
-import { Anton, Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
 import './globals.css'
 import Analytics from '@/components/Analytics'
+import { APP_STORE_ID, APP_STORE_URL, PRICES, SITE_URL } from '@/lib/content'
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-inter',
+// One variable font for everything. Its width axis (62–125%) is the site's signature:
+// extended for headlines, to match the logo, and normal for reading.
+const archivo = localFont({
+  src: './fonts/archivo-latin.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
+  variable: '--font-archivo',
   display: 'swap',
 })
 
-const anton = Anton({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-anton',
-  display: 'swap',
-})
-
-const title = 'FinalRep — Track every rep. Beat every set.'
+const title = 'FinalRep: gym workout tracker for iPhone and Apple Watch'
 const description =
-  'The no-fluff workout tracker built for people who train seriously. Log every set, smash every PR, and let FinalRep build your next program around the equipment you actually have.'
+  'Track every rep. Beat every set. FinalRep logs your lifts, tells you when to add weight and which plates to load, and builds programs around the equipment you have.'
 
 export const metadata: Metadata = {
-  title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: '%s | FinalRep' },
   description,
-  metadataBase: new URL('https://finalrep.io'),
   applicationName: 'FinalRep',
-  keywords: [
-    'workout tracker',
-    'gym log',
-    'strength training app',
-    'PR tracker',
-    'workout program generator',
-    'FinalRep',
-  ],
+  alternates: { canonical: '/' },
+  // Shows Apple's own "Open in the App Store" banner in Safari on iPhone
+  itunes: { appId: APP_STORE_ID },
   openGraph: {
-    title,
+    title: 'FinalRep. Track every rep. Beat every set.',
     description,
-    url: 'https://finalrep.io',
+    url: SITE_URL,
     siteName: 'FinalRep',
     type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'FinalRep — Track every rep. Beat every set.',
-      },
-    ],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'A loaded barbell and the words Track every rep. Beat every set.' }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og-image.png'],
-  },
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/logo_icon.png',
-  },
+  twitter: { card: 'summary_large_image', title: 'FinalRep. Track every rep. Beat every set.', description, images: ['/og-image.png'] },
+  icons: { icon: '/favicon.ico', apple: '/icon-180.png' },
+}
+
+export const viewport: Viewport = { themeColor: '#0b0b0d' }
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'FinalRep: Workout Tracker',
+  operatingSystem: 'iOS 15.1 or later, watchOS 10.0 or later',
+  applicationCategory: 'HealthApplication',
+  description,
+  url: SITE_URL,
+  downloadUrl: APP_STORE_URL,
+  offers: [
+    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'AUD' },
+    { '@type': 'Offer', name: 'Premium monthly', price: String(PRICES.AU.monthly), priceCurrency: 'AUD' },
+    { '@type': 'Offer', name: 'Premium yearly', price: String(PRICES.AU.yearly), priceCurrency: 'AUD' },
+  ],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${anton.variable} scroll-smooth`}>
-      <body className="antialiased overflow-x-hidden" style={{ background: '#0A0B0D', color: '#fff' }}>
+    <html lang="en" className={archivo.variable}>
+      <body>
         <Analytics />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
         {children}
       </body>
     </html>
