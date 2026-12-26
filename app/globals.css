@@ -92,9 +92,14 @@ h2.wide { font-size: clamp(33px, 5.1vw, 78px); }
 .barbell { position: relative; overflow: hidden; }
 .barbell canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
 .barbell[data-ready] canvas { opacity: 1; }
-.barbell-still { position: absolute; inset: 0; transition: opacity .5s .1s; }
-.hero-bar .barbell-still { background: url('/bar-still.webp') 50% 100% / cover no-repeat; }
-.barbell[data-ready] .barbell-still { opacity: 0; }
+.barbell-still { position: absolute; inset: 0; }
+/* Hidden only once the 3D bar has fully faded in on top, so the swap can't be seen */
+.barbell[data-ready] .barbell-still { visibility: hidden; transition: visibility 0s .5s; }
+/* The 3D view scales with the height of its box and slides right on narrower screens
+   (resize() in lib/barbell-scene.ts). The still has to do exactly the same. */
+.hero-bar { container-type: size; }
+.hero-bar .barbell-still { background: url('/bar-still.webp') calc(50% + clamp(0px, 580px - 37cqw, 130px)) 0 / auto 100% no-repeat; }
+@media (max-width: 448px) { .hero-bar .barbell-still { background: url('/bar-still-phone.webp') 50% 0 / auto 100% no-repeat; } }
 
 /* ── Hero ────────────────────────────────────────────────────────────────── */
 .hero { position: relative; min-height: min(calc(100svh - 68px), 960px); display: flex; overflow: hidden; }
@@ -144,7 +149,6 @@ h2.wide { font-size: clamp(33px, 5.1vw, 78px); }
   .hero-pitch .btn { width: 100%; }
   .hero-bar { inset: auto 0 270px; height: 390px; }
   .hero-bar canvas, .hero-bar .barbell-still { -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
-  .hero-bar .barbell-still { background-image: url('/bar-still-phone.webp'); }
   .rig { margin-top: 288px; padding-top: 0; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
   .rig-load { display: contents; }
   .rig .stepper-xl { grid-column: 1 / -1; display: flex; }
