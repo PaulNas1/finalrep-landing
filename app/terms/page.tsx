@@ -1,7 +1,7 @@
 import LegalShell, { LegalProse } from '@/components/LegalShell'
 
 export const metadata = {
-  title: 'Terms of Use — FinalRep',
+  title: 'Terms of Use',
   description: 'Terms of Use for the FinalRep workout tracking app.',
 }
 
